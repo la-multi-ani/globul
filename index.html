@@ -1141,8 +1141,7 @@ function loop(){
   const pctTxt=Math.round(shown*100)+'%';
   if(pctTxt!==hudCache.pct){ hudCache.pct=pctTxt; ui.bar.style.width=pctTxt; ui.pct.textContent=pctTxt; }
   if(!cardOpen && !locked && everRubbed){
-    const h= e<.05 ? 'Freacă globul: ține apăsat și trage de mai multe ori peste el'
-      : e<.5 ? 'Globul se încălzește… continuă să-l freci'
+    const h= e<.5 ? 'Freacă globul: ține apăsat și trage de mai multe ori peste el'
       : e<.85 ? 'Ceva se mișcă înăuntru… mai repede!' : 'Aproape! Încă puțin…';
     if(h!==hudCache.hint){ hudCache.hint=h; ui.hint.textContent=h; }
   }
