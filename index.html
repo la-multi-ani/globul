@@ -106,7 +106,6 @@
 
 <div class="ui">
   <header>
-    <div class="eyebrow">Laborator de cercetare afectivă · Nivel 7</div>
     <h1 id="title">Globul cu mesaje</h1>
     <div class="sub" id="subtitle">pentru Ciocan, de la oamenii lui dragi</div>
   </header>
@@ -517,8 +516,6 @@ function holo(scr, w, h, x,y,z, ry){
   const l=new THREE.Mesh(new THREE.BoxGeometry(w*.82,.008,.01), M.emCyan); l.position.set(0,.022,.03); e.add(l);
   return m;
 }
-const holoL=holo(vitals, 1.2,.75, -1.95,1.95,-1.1, .5);
-const holoR=holo(reson,  1.2,.75,  1.95,1.95,-1.1,-.5);
 
 function monitor(scr, w, h, parent, x,y,z, ry=0){
   const g=new THREE.Group(); g.position.set(x,y,z); g.rotation.y=ry; parent.add(g);
@@ -528,13 +525,156 @@ function monitor(scr, w, h, parent, x,y,z, ry=0){
   const bg=new THREE.Mesh(new THREE.PlaneGeometry(w,h), new THREE.MeshBasicMaterial({ color:0x030a10 })); bg.position.z=.026; g.add(bg);
   return g;
 }
-// big wall screen
-{ const g=monitor(dental, 3.2, 2.0, scene, 0, 3.0, -7.45); }
-{ const g=monitor(vitals, 2.2, 1.375, scene, -4.6, 2.9, -7.45); }
+/* ---------- INOVAI Lab wall + photo memories ---------- */
+const POSTER='img/inovai.jpg';
+const FOTO=['img/foto1.jpg','img/foto2.jpg','img/foto3.jpg','img/foto4.jpg'];
+const texLoader=new THREE.TextureLoader();
+// cover-fit: how much of the texture to show so it fills a frame of aspect `da`
+function coverScale(tex, da, out){ const ta=tex.image?tex.image.width/tex.image.height:da; return ta>da? out.set(da/ta,1) : out.set(1,ta/da); }
+function loadTex(url, onAspect){
+  const t=texLoader.load(url, ()=>onAspect&&onAspect(t));
+  t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+  t.generateMipmaps=true; t.minFilter=THREE.LinearMipmapLinearFilter; return t;
+}
+const HASH=`float h1(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }`;
+
+// LED wall display: shows texture A, wipes to B with a glitchy scan front (used by the poster and the slideshow)
+function ledMat(aspect){
+  return new THREE.ShaderMaterial({
+    uniforms:{ uA:{value:null}, uB:{value:null}, uSA:{value:new THREE.Vector2(1,1)}, uSB:{value:new THREE.Vector2(1,1)},
+      uMix:{value:0}, uKA:{value:0}, uKB:{value:0}, uTime:{value:0}, uBright:{value:1}, uFlash:{value:0}, uRes:{value:new THREE.Vector2(240*aspect,240)} },
+    vertexShader:`varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+    fragmentShader:`uniform sampler2D uA,uB; uniform vec2 uSA,uSB,uRes; uniform float uMix,uKA,uKB,uTime,uBright,uFlash; varying vec2 vUv;
+      ${HASH}
+      vec3 img(sampler2D t, vec2 uv, vec2 s, float k){ return texture2D(t,(uv-.5)*s*(1.-.07*k)+.5).rgb; }
+      void main(){
+        vec2 uv=vUv; float row=floor(uv.y*110.);
+        float front=uMix*1.3-.15+(h1(vec2(row,floor(uTime*24.)))-.5)*.05;
+        float d=(1.-uv.y)-front, near=1.-smoothstep(0.,.07,abs(d));
+        uv.x+=(h1(vec2(row,floor(uTime*40.)))-.5)*.06*near;
+        vec3 a=img(uA,uv,uSA,uKA), col=a;
+        if(uMix>0.){ vec3 b=img(uB,uv,uSB,uKB); col=d<0.?b:a; }
+        col+=vec3(.25,.85,1.)*near*step(.001,uMix)*step(uMix,.999)*1.2;
+        vec2 px=fract(vUv*uRes);                                   // LED pixel grid
+        col*=.86+.14*smoothstep(.0,.18,px.x)*smoothstep(1.,.82,px.x)*smoothstep(.0,.18,px.y)*smoothstep(1.,.82,px.y);
+        col*=.96+.04*sin(vUv.y*900.+uTime*3.);
+        float sheen=exp(-pow((vUv.x+vUv.y*.4-fract(uTime*.06)*2.2+.3)*6.,2.))*.08;
+        col=col*uBright+sheen+uFlash*vec3(.05,.12,.16);
+        gl_FragColor=vec4(col,1.);
+      }`
+  });
+}
+function ledWall(w,h,mat){
+  const g=new THREE.Group(); scene.add(g);
+  mesh(RB(w+.14,h+.14,.08,.03), M.darker, 0,0,-.02, g, false);
+  const strip=new THREE.Mesh(new THREE.BoxGeometry(w+.1,.012,.012), M.emCyan); strip.position.set(0,-h/2-.06,.03); g.add(strip);
+  const s=new THREE.Mesh(new THREE.PlaneGeometry(w,h), mat); s.position.z=.025; g.add(s);
+  return g;
+}
+
+// 1) the INOVAI Lab poster: a big LED wall on the back wall
+const posterMat=ledMat(1.5);
+posterMat.uniforms.uA.value=loadTex(POSTER, t=>coverScale(t,1.5,posterMat.uniforms.uSA.value));
+posterMat.uniforms.uBright.value=1.18;
+const poster=ledWall(4.2,2.8,posterMat);
+
+// 2) photo slideshow on the other side of the back wall
+const fotoTex=FOTO.map(u=>loadTex(u));
+const slideMat=ledMat(4/3);
+const slide=ledWall(3.6,2.7,slideMat);
+const show={ i:0, t:0, hold:6.5, wipe:1.3 };
+slideMat.uniforms.uBright.value=1.12;
+
+// 3) photo holograms orbiting the globe
+const ORB_N=FOTO.length;
+const orbMats=[], orbs=[];
+for(let i=0;i<ORB_N;i++){
+  const m=new THREE.ShaderMaterial({
+    uniforms:{ uMap:{value:fotoTex[i]}, uS:{value:new THREE.Vector2(1,1)}, uTime:{value:0}, uAlpha:{value:1}, uGlow:{value:1}, uSeed:{value:i*1.37}, uAsp:{value:4/3} },
+    vertexShader:`varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+    fragmentShader:`uniform sampler2D uMap; uniform vec2 uS; uniform float uTime,uAlpha,uGlow,uSeed,uAsp; varying vec2 vUv;
+      ${HASH}
+      void main(){
+        vec2 uv=vUv;
+        float gl=step(.94,h1(vec2(floor(uTime*7.),uSeed)));            // occasional glitch
+        float row=floor(uv.y*40.); uv.x+=gl*(h1(vec2(row,uTime))-.5)*.08;
+        vec3 c=texture2D(uMap,(uv-.5)*uS+.5).rgb;
+        c=mix(c,c*vec3(.8,1.04,1.22),.3);
+        c*=.88+.12*sin(vUv.y*260.-uTime*6.);
+        float band=exp(-pow((fract(vUv.y-uTime*.22+uSeed)-.5)*14.,2.));
+        c+=vec3(.2,.7,1.)*band*.22;
+        vec2 q=(vUv-.5)*vec2(uAsp,1.); vec2 b=vec2(uAsp,1.)*.5-.035; vec2 dd=abs(q)-b+.035;
+        float sd=length(max(dd,0.))+min(max(dd.x,dd.y),0.)-.035;     // rounded rect
+        float border=smoothstep(.012,.0,abs(sd+.006));
+        float glow=exp(-max(sd,0.)*60.)*step(0.,sd);
+        float inside=step(sd,0.);
+        vec3 col=c*inside+vec3(.35,.9,1.2)*(border*1.6+glow*.8)*uGlow;
+        float a=(inside*.92+border+glow*.6)*uAlpha;
+        gl_FragColor=vec4(col*(1.+.6*(uGlow-1.)),a);
+      }`,
+    transparent:true, depthWrite:false, side:THREE.DoubleSide
+  });
+  const o=new THREE.Mesh(new THREE.PlaneGeometry(1,1), m); o.renderOrder=2; scene.add(o);
+  orbMats.push(m); orbs.push(o);
+}
+// light beams from the globe to each memory (brighter while rubbing)
+const beamGeo=new THREE.BufferGeometry(); beamGeo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(ORB_N*6),3));
+const beamMat=new THREE.LineBasicMaterial({ color:new THREE.Color(.4,1.3,1.8), transparent:true, opacity:0, blending:THREE.AdditiveBlending, depthWrite:false });
+const beams=new THREE.LineSegments(beamGeo,beamMat); scene.add(beams);
+
+const ORB={ rx:2.0, rz:1.5, y:2.0, size:.95, tilt:.3, wide:true };
+function layoutMemories(a){
+  const wide=a>=1.05; ORB.wide=wide;
+  if(wide){
+    poster.position.set(-3.75,2.78,-7.42); poster.scale.setScalar(1);
+    slide.visible=true; slide.position.set(3.85,2.72,-7.42);
+    Object.assign(ORB,{ rx:1.8, rz:1.4, y:1.62, size:.9, tilt:.42 });
+  } else {
+    poster.position.set(0,3.25,-7.42); poster.scale.setScalar(.74);
+    slide.visible=false;
+    Object.assign(ORB,{ rx:.88, rz:1.1, y:1.3, size:.56, tilt:.2 });
+  }
+}
+let orbA=0, orbPulse=0;
+function memoriesBurst(){ orbPulse=1; }
+function updateMemories(dt,t){
+  posterMat.uniforms.uTime.value=t; posterMat.uniforms.uFlash.value=flash*.6;
+  // slideshow
+  if(slide.visible){
+    const u=slideMat.uniforms; show.t+=dt; u.uTime.value=t; u.uFlash.value=flash*.6;
+    const cur=fotoTex[show.i], nxt=fotoTex[(show.i+1)%ORB_N];
+    u.uA.value=cur; coverScale(cur,4/3,u.uSA.value);
+    u.uB.value=nxt; coverScale(nxt,4/3,u.uSB.value);
+    u.uKA.value=Math.min(1,show.t/(show.hold+show.wipe)); u.uKB.value=0;
+    u.uMix.value=THREE.MathUtils.smoothstep(show.t,show.hold,show.hold+show.wipe);
+    if(show.t>=show.hold+show.wipe){ show.i=(show.i+1)%ORB_N; show.t=0; u.uMix.value=0; }
+  }
+  // orbit: speeds up while rubbing, pulses on release
+  orbPulse*=Math.exp(-dt*1.8);
+  const e=cardOpen?.15:energy;
+  orbA+=dt*(.11+e*1.1+orbPulse*1.5);
+  const bp=beamGeo.attributes.position.array, gx=globe.position.x, gy=globe.position.y, gz=globe.position.z;
+  for(let i=0;i<ORB_N;i++){
+    const o=orbs[i], m=orbMats[i].uniforms, a=orbA+i*Math.PI*2/ORB_N;
+    const cx=Math.cos(a), sz=Math.sin(a);
+    o.position.set(gx+cx*ORB.rx, ORB.y-sz*ORB.tilt+Math.sin(t*.7+i*2)*.05, gz+sz*ORB.rz);
+    o.quaternion.copy(camera.quaternion);
+    const img=fotoTex[i].image, asp=img?img.width/img.height:4/3; m.uAsp.value=asp; const s=ORB.size*(1+orbPulse*.18);
+    o.scale.set(s, s/asp, 1);
+    // fade out while passing in front of the globe so it never blocks it
+    const front=Math.max(0,sz), centre=1-THREE.MathUtils.smoothstep(Math.abs(cx),.25,.85);
+    const alpha=1-front*centre*.97;
+    m.uAlpha.value=alpha*(ORB.wide?1:.9); m.uTime.value=t; m.uGlow.value=1+e*.8+orbPulse*1.6;
+    bp.set([gx,gy,gz, o.position.x,o.position.y,o.position.z], i*6);
+  }
+  beamGeo.attributes.position.needsUpdate=true;
+  beamMat.opacity=Math.min(.75, e*.9+orbPulse*.8);
+  beams.visible=beamMat.opacity>.01;
+}
 
 /* ---------- CT scanner ---------- */
 {
-  const ct=new THREE.Group(); ct.position.set(-5.3,0,-5.3); ct.rotation.y=.62; scene.add(ct);
+  const ct=new THREE.Group(); ct.position.set(-6.5,0,-4.3); ct.rotation.y=.8; scene.add(ct);
   const s=new THREE.Shape(); const rr=(x,y,w,h,r)=>{ s.moveTo(x+r,y); s.lineTo(x+w-r,y); s.quadraticCurveTo(x+w,y,x+w,y+r); s.lineTo(x+w,y+h-r);
     s.quadraticCurveTo(x+w,y+h,x+w-r,y+h); s.lineTo(x+r,y+h); s.quadraticCurveTo(x,y+h,x,y+h-r); s.lineTo(x,y+r); s.quadraticCurveTo(x,y,x+r,y); };
   rr(-1.25,-1.3,2.5,2.6,.75);
@@ -648,6 +788,7 @@ function resize(){
   const d=THREE.MathUtils.clamp(Math.max(dH,dW),2.6,6.2);
   camBase.set(0,1.62+d*.13,d);
   lookAt.set(0,a<.8?1.5:1.6,0);
+  layoutMemories(a);
   renderer.setSize(w,h,false); composer.setPixelRatio(PR); composer.setSize(w,h);
 }
 addEventListener('resize',resize); resize();
@@ -692,7 +833,7 @@ canvas.addEventListener('pointermove',e=>{
   if((pointerDown||hovering) && !locked && !cardOpen){
     const dist=Math.min(Math.hypot(dx,dy), 120);
     if(dist<.5) return;
-    const req=gScreen.r*26;               // ~ how much "rubbing" one message needs
+    const req=gScreen.r*13;               // ~ how much "rubbing" one message needs
     energy=Math.min(1, energy + dist/req*(pointerDown?1:.55));
     rubSpeed=Math.min(1, rubSpeed + dist/250);
     lastMove=performance.now(); everRubbed=true;
@@ -759,7 +900,7 @@ function leakWord(){
 }
 
 function release(){
-  locked=true; energy=1; flash=1; burstT=0; S.state='release';
+  locked=true; energy=1; flash=1; burstT=0; S.state='release'; memoriesBurst();
   const final=mi>=LISTA.length-1;
   sfxBurst(final);
   shock.visible=true;
@@ -981,8 +1122,7 @@ function loop(){
   arm.el.rotation.z=1.15+Math.sin(t*.62+1)*.22;
   arm.wr.rotation.z=.4+Math.sin(t*.9)*.35;
   dust.rotation.y=Math.sin(t*.02)*.2; dust.position.y=Math.sin(t*.15)*.08;
-  holoL.material.opacity=.85+Math.random()*.15; holoR.material.opacity=.85+Math.random()*.15;
-  holoL.position.y=1.95+Math.sin(t*.8)*.02; holoR.position.y=1.95+Math.sin(t*.8+1.5)*.02;
+  updateMemories(dt,t);
 
   scrAcc+=dt; if(scrAcc>1/12){ scrAcc=0; for(const s of screens){ s.draw(s.g,s.w,s.h,t); s.tex.needsUpdate=true; } }
 

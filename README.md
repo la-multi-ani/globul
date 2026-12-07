@@ -73,8 +73,23 @@ Mai există și o copie ca artifact Claude (vizibilă doar în organizație), to
 
 ## 4. Cum e făcut
 
-### Nu folosește assets externe
-Nu există imagini, modele 3D sau fișiere audio. **Totul e generat din cod.** Din afară se încarcă doar:
+### Ce imagini folosește
+Laboratorul în sine nu are modele 3D sau fișiere audio: **e generat din cod**. Singurele imagini sunt în `img/`:
+
+| Fișier | Ce e | Unde apare |
+|---|---|---|
+| `inovai.jpg` | afișul INOVAI Lab (LTDS, UMF „Carol Davila”) | ecranul LED mare de pe peretele din spate (stânga pe desktop, deasupra globului pe telefon) |
+| `foto1.jpg` | poza de grup de la Ro-DSID 2026 | slideshow + hologramă pe orbită |
+| `foto2.jpg` | poza din barcă, Veneția | slideshow + hologramă pe orbită |
+| `foto3.jpg` | echipa LTDS în halate | slideshow + hologramă pe orbită |
+| `foto4.jpg` | poza cu selfie din barcă | slideshow + hologramă pe orbită |
+
+Pentru a schimba sau adăuga poze, modifici listele `POSTER` și `FOTO` din cod (caută `INOVAI Lab wall`). Pozele sunt micșorate la 1024 px lățime, ca să se încarce repede:
+```bash
+ffmpeg -i poza.jpg -vf scale=1024:-2 -q:v 4 img/foto5.jpg
+```
+
+Din afară se mai încarcă doar:
 
 | Ce | De unde | Licență |
 |---|---|---|
@@ -91,6 +106,9 @@ Nu există imagini, modele 3D sau fișiere audio. **Totul e generat din cod.** D
 - **Lumina:** un spot de sus cu umbre moi, un spot de contur albastru, o lumină ambientală slabă și ceață, pentru adâncime.
 - **Ecranele** (EKG cu „Nivel de drag: ∞”, scanarea 3D a arcadei dentare cu „Status: zâmbet detectat”, monitorul de rezonanță) sunt desenate live pe un canvas, de 12 ori pe secundă, apoi „lipite” pe ecranele 3D. Monitorul de rezonanță arată în timp real cât ai frecat.
 - **Holograma ADN** este o spirală de sfere colorate care se rotește deasupra unui proiector.
+- **Afișul INOVAI Lab** e un „perete LED”: un shader care adaugă grila de pixeli, linii de scanare fine și o strălucire care trece peste el. Nu e afectat de ceață, ca să se vadă clar.
+- **Slideshow-ul** (dreapta, doar pe ecrane late) schimbă pozele la ~8 secunde cu o tranziție de tip „scanare cu glitch”: o linie cyan coboară și desenează poza nouă, cu rânduri ușor decalate, plus un zoom lent (efect Ken Burns).
+- **Hologramele cu poze** orbitează în jurul globului, mereu întoarse spre cameră, cu margine cyan, linii de scanare și glitch-uri ocazionale. Când trec prin fața globului devin aproape invizibile, ca să nu încurce la frecat. Cât freci, orbita se accelerează și apar raze de lumină de la glob spre fiecare poză; la eliberarea mesajului pulsează.
 
 ### Globul (mai multe straturi suprapuse)
 1. **Nebuloasa:** un shader, adică un mic program care rulează pe placa video, calculează pentru fiecare pixel un „nor” de lumină în interiorul sferei. Norul e făcut din zgomot fractal (fbm), care se rotește în timp.
@@ -101,7 +119,7 @@ Nu există imagini, modele 3D sau fișiere audio. **Totul e generat din cod.** D
 
 ### Frecatul
 - Pagina calculează unde se află globul pe ecran și cât de mare apare.
-- Fiecare mișcare peste glob adaugă energie proporțional cu distanța parcursă. Cam 26 de „raze” de glob de frecat umplu bara.
+- Fiecare mișcare peste glob adaugă energie proporțional cu distanța parcursă. Cam 13 „raze” de glob de frecat umplu bara (~5 mișcări dus-întors; înainte erau 26).
 - Direcția în care freci rotește interiorul globului. Unde atingi apare o pată de lumină și ies scântei.
 - Din glob scapă cuvinte (numele celui care trimite, „mesaj”, „drag” etc.), ca un teaser.
 - Videoul următor începe să se încarce în fundal încă de când începi să freci, ca să pornească imediat la eliberare.
