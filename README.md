@@ -37,7 +37,7 @@ const LA_FINAL = [
   { de:"", rol:"", video:"videos/04.mp4", ... },   // fata cu bluza neagră
   { de:"", rol:"", video:"videos/03.mp4", ... },   // domnul cu clop
   { de:"", rol:"", video:"videos/10.mp4", ... },   // profa cu ochelari
-  // aici vine ultimul video, când îl primim
+  { de:"", rol:"", video:"videos/15.mp4", ... },   // ultimul: LTC — Digital Twin (final)
 ];
 ```
 
@@ -47,7 +47,7 @@ const LA_FINAL = [
 - `poster` (opțional) este imaginea afișată până pornește videoul.
 - `text` (opțional) este un rând scurt sub video. Lasă `""` dacă nu vrei.
 
-> În `videos/` sunt **14 videouri reale**: `01`–`13` primite pe WhatsApp pe 5 decembrie 2026 și `14` primit pe 7 decembrie. La final ies, în ordine, `04` → `03` → `10`; restul ies amestecat. Pentru ultimul video: îl comprimi în `videos/15.mp4`, scoți un poster `videos/15.jpg` și adaugi un rând la sfârșitul listei `LA_FINAL`.
+> În `videos/` sunt **15 videouri reale**: `01`–`13` primite pe WhatsApp pe 5 decembrie 2026, `14` pe 7 decembrie și `15` pe 8 decembrie (3 minute, comprimat de la 187 MB la 15 MB). La final ies, în ordine, `04` → `03` → `10` → `15`; `15` e mesajul final auriu. Restul ies amestecat.
 
 **Despre videourile reale:**
 - Merg atât verticale (filmate cu telefonul), cât și orizontale. Cardul se adaptează singur.

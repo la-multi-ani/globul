@@ -170,7 +170,7 @@ const LA_FINAL = [
   { de:"", rol:"", video:"videos/04.mp4", poster:"videos/04.jpg", text:"" },   // fata cu bluza neagră
   { de:"", rol:"", video:"videos/03.mp4", poster:"videos/03.jpg", text:"" },   // domnul cu clop
   { de:"", rol:"", video:"videos/10.mp4", poster:"videos/10.jpg", text:"" },  // profa cu ochelari
-  // aici vine ultimul video, când îl primim (ex. videos/15.mp4)
+  { de:"", rol:"", video:"videos/15.mp4", poster:"videos/15.jpg", text:"" },  // ultimul: LTC — Digital Twin (mesajul final)
 ];
 function amesteca(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 const LISTA = [...amesteca(AMESTECATE), ...LA_FINAL];
