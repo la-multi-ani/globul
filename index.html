@@ -148,29 +148,32 @@
    video  = fișierul video, pus în folderul videos/ (de preferat .mp4)
    poster = (opțional) o imagine afișată până pornește videoul
    text   = (opțional) un rând scurt afișat sub video; lasă "" dacă nu vrei
-   Ordinea din listă este ordinea în care ies videourile din glob.
+   AMESTECATE = ies primele, în ordine aleatorie (alta la fiecare deschidere)
+   LA_FINAL   = ies la sfârșit, exact în ordinea scrisă; ultimul e mesajul final (cardul auriu)
+   Dacă „de” e gol, cardul scrie „Mesajul N” după poziția în care a ieșit.
    ===================================================================== */
 const DESTINATAR = "Ciocan";
-const MESAJE = [
-  { de:"Mesajul 1", rol:"", video:"videos/01.mp4", poster:"videos/01.jpg", text:"" },
-  { de:"Mesajul 2", rol:"", video:"videos/02.mp4", poster:"videos/02.jpg", text:"" },
-  { de:"Mesajul 3", rol:"", video:"videos/03.mp4", poster:"videos/03.jpg", text:"" },
-  { de:"Mesajul 4", rol:"", video:"videos/04.mp4", poster:"videos/04.jpg", text:"" },
-  { de:"Mesajul 5", rol:"", video:"videos/05.mp4", poster:"videos/05.jpg", text:"" },
-  { de:"Mesajul 6", rol:"", video:"videos/06.mp4", poster:"videos/06.jpg", text:"" },
-  { de:"Mesajul 7", rol:"", video:"videos/07.mp4", poster:"videos/07.jpg", text:"" },
-  { de:"Mesajul 8", rol:"", video:"videos/08.mp4", poster:"videos/08.jpg", text:"" },
-  { de:"Mesajul 9", rol:"", video:"videos/09.mp4", poster:"videos/09.jpg", text:"" },
-  { de:"Mesajul 10", rol:"", video:"videos/10.mp4", poster:"videos/10.jpg", text:"" },
-  { de:"Mesajul 11", rol:"", video:"videos/11.mp4", poster:"videos/11.jpg", text:"" },
-  { de:"Mesajul 12", rol:"", video:"videos/12.mp4", poster:"videos/12.jpg", text:"" },
-  { de:"Mesajul 13", rol:"", video:"videos/13.mp4", poster:"videos/13.jpg", text:"" },
+const AMESTECATE = [
+  { de:"", rol:"", video:"videos/01.mp4", poster:"videos/01.jpg", text:"" },
+  { de:"", rol:"", video:"videos/02.mp4", poster:"videos/02.jpg", text:"" },
+  { de:"", rol:"", video:"videos/05.mp4", poster:"videos/05.jpg", text:"" },
+  { de:"", rol:"", video:"videos/06.mp4", poster:"videos/06.jpg", text:"" },
+  { de:"", rol:"", video:"videos/07.mp4", poster:"videos/07.jpg", text:"" },
+  { de:"", rol:"", video:"videos/08.mp4", poster:"videos/08.jpg", text:"" },
+  { de:"", rol:"", video:"videos/09.mp4", poster:"videos/09.jpg", text:"" },
+  { de:"", rol:"", video:"videos/11.mp4", poster:"videos/11.jpg", text:"" },
+  { de:"", rol:"", video:"videos/12.mp4", poster:"videos/12.jpg", text:"" },
+  { de:"", rol:"", video:"videos/13.mp4", poster:"videos/13.jpg", text:"" },
+  { de:"", rol:"", video:"videos/14.mp4", poster:"videos/14.jpg", text:"" },
 ];
-// Mesajul final (cardul auriu). null = ultimul video din listă devine mesajul final.
-const FINAL = null;
-
-/* ===================================================================== */
-const LISTA = FINAL ? [...MESAJE, FINAL] : MESAJE;
+const LA_FINAL = [
+  { de:"", rol:"", video:"videos/04.mp4", poster:"videos/04.jpg", text:"" },   // fata cu bluza neagră
+  { de:"", rol:"", video:"videos/03.mp4", poster:"videos/03.jpg", text:"" },   // domnul cu clop
+  { de:"", rol:"", video:"videos/10.mp4", poster:"videos/10.jpg", text:"" },  // profa cu ochelari
+  // aici vine ultimul video, când îl primim (ex. videos/15.mp4)
+];
+function amesteca(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+const LISTA = [...amesteca(AMESTECATE), ...LA_FINAL];
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
@@ -833,7 +836,7 @@ canvas.addEventListener('pointermove',e=>{
   if((pointerDown||hovering) && !locked && !cardOpen){
     const dist=Math.min(Math.hypot(dx,dy), 120);
     if(dist<.5) return;
-    const req=gScreen.r*13;               // ~ how much "rubbing" one message needs
+    const req=gScreen.r*9.75;               // ~ how much "rubbing" one message needs
     energy=Math.min(1, energy + dist/req*(pointerDown?1:.55));
     rubSpeed=Math.min(1, rubSpeed + dist/250);
     lastMove=performance.now(); everRubbed=true;
@@ -956,7 +959,7 @@ function showCard(m, final){
   c.classList.toggle('final',final);
   ui.tag.textContent=final?'MESAJUL FINAL':'MESAJ VIDEO DECODAT';
   ui.idx.textContent=String(S.released).padStart(2,'0')+' / '+String(S.total).padStart(2,'0');
-  ui.from.textContent=m.de; ui.rel.textContent=m.rol||'';
+  ui.from.textContent=m.de||('Mesajul '+S.released); ui.rel.textContent=m.rol||'';
   ui.msg.hidden=!m.text; ui.msg.textContent=m.text||'';
   ui.foot.textContent=final?'Ai văzut toate mesajele. La închidere globul se reîncarcă.':'Închide, apoi freacă globul pentru următorul mesaj';
   ui.vplay.hidden=true; ui.vsound.hidden=true; ui.vprog.style.width='0%';

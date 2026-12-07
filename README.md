@@ -27,22 +27,27 @@ Fiecare mesaj este un video. Videourile stau în folderul `videos/`, lângă `la
 ```js
 const DESTINATAR = "Ciocan";
 
-const MESAJE = [
-  { de:"Mesajul 1", rol:"", video:"videos/01.mp4", poster:"videos/01.jpg", text:"" },
-  // ... câte un rând pentru fiecare video, în ordinea în care ies din glob
+// ies primele, în ordine aleatorie (alta la fiecare deschidere a paginii)
+const AMESTECATE = [
+  { de:"", rol:"", video:"videos/01.mp4", poster:"videos/01.jpg", text:"" },
+  // ...
 ];
-
-// null = ultimul video din listă devine mesajul final (cardul auriu)
-const FINAL = null;
+// ies la sfârșit, exact în ordinea scrisă; ultimul e mesajul final (cardul auriu)
+const LA_FINAL = [
+  { de:"", rol:"", video:"videos/04.mp4", ... },   // fata cu bluza neagră
+  { de:"", rol:"", video:"videos/03.mp4", ... },   // domnul cu clop
+  { de:"", rol:"", video:"videos/10.mp4", ... },   // profa cu ochelari
+  // aici vine ultimul video, când îl primim
+];
 ```
 
-- `de` este cine trimite și apare mare pe card.
+- `de` este cine trimite și apare mare pe card. Dacă e gol (`""`), cardul scrie „Mesajul N”, după poziția în care a ieșit.
 - `rol` este rândul mic de lângă nume (relația).
 - `video` este fișierul video din `videos/`.
 - `poster` (opțional) este imaginea afișată până pornește videoul.
 - `text` (opțional) este un rând scurt sub video. Lasă `""` dacă nu vrei.
 
-> În `videos/` sunt cele **13 videouri reale** primite pe WhatsApp pe 5 decembrie 2026, numerotate `01`–`13` în ordinea primirii. Ultimul (`13`) este mesajul final. Numele celor care vorbesc nu sunt încă trecute: deocamdată apar ca „Mesajul 1”, „Mesajul 2” etc.
+> În `videos/` sunt **14 videouri reale**: `01`–`13` primite pe WhatsApp pe 5 decembrie 2026 și `14` primit pe 7 decembrie. La final ies, în ordine, `04` → `03` → `10`; restul ies amestecat. Pentru ultimul video: îl comprimi în `videos/15.mp4`, scoți un poster `videos/15.jpg` și adaugi un rând la sfârșitul listei `LA_FINAL`.
 
 **Despre videourile reale:**
 - Merg atât verticale (filmate cu telefonul), cât și orizontale. Cardul se adaptează singur.
@@ -119,7 +124,7 @@ Din afară se mai încarcă doar:
 
 ### Frecatul
 - Pagina calculează unde se află globul pe ecran și cât de mare apare.
-- Fiecare mișcare peste glob adaugă energie proporțional cu distanța parcursă. Cam 13 „raze” de glob de frecat umplu bara (~5 mișcări dus-întors; înainte erau 26).
+- Fiecare mișcare peste glob adaugă energie proporțional cu distanța parcursă. Cam 10 „raze” de glob de frecat umplu bara (~4 mișcări dus-întors; la început erau 26).
 - Direcția în care freci rotește interiorul globului. Unde atingi apare o pată de lumină și ies scântei.
 - Din glob scapă cuvinte (numele celui care trimite, „mesaj”, „drag” etc.), ca un teaser.
 - Videoul următor începe să se încarce în fundal încă de când începi să freci, ca să pornească imediat la eliberare.
