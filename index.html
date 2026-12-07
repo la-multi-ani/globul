@@ -106,8 +106,9 @@
 
 <div class="ui">
   <header>
+    <div class="eyebrow">Laborator de cercetare afectivă</div>
     <h1 id="title">Globul cu mesaje</h1>
-    <div class="sub" id="subtitle">pentru Ciocan, de la oamenii lui dragi</div>
+    <div class="sub" id="subtitle">Cu ocazia aniversării zilei de naștere a mentorului nostru, dl. Profesor Ciocan</div>
   </header>
   <div class="pulse" id="pulse"></div>
   <div id="words"></div>
@@ -182,7 +183,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
-document.getElementById('subtitle').textContent = `pentru ${DESTINATAR}, de la oamenii lui dragi`;
+document.getElementById('subtitle').textContent = `Cu ocazia aniversării zilei de naștere a mentorului nostru, dl. Profesor ${DESTINATAR}`;
 
 const isCoarse = matchMedia('(pointer:coarse)').matches;
 const canvas = document.getElementById('c');
@@ -585,7 +586,7 @@ const poster=ledWall(4.2,2.8,posterMat);
 const fotoTex=FOTO.map(u=>loadTex(u));
 const slideMat=ledMat(4/3);
 const slide=ledWall(3.6,2.7,slideMat);
-const show={ i:0, t:0, hold:6.5, wipe:1.3 };
+const show={ i:0, t:0, hold:9, wipe:2.2 };
 slideMat.uniforms.uBright.value=1.12;
 
 // 3) photo holograms orbiting the globe
@@ -599,12 +600,12 @@ for(let i=0;i<ORB_N;i++){
       ${HASH}
       void main(){
         vec2 uv=vUv;
-        float gl=step(.94,h1(vec2(floor(uTime*7.),uSeed)));            // occasional glitch
-        float row=floor(uv.y*40.); uv.x+=gl*(h1(vec2(row,uTime))-.5)*.08;
+        float gl=step(.992,h1(vec2(floor(uTime*2.),uSeed)));           // rare, soft glitch
+        float row=floor(uv.y*40.); uv.x+=gl*(h1(vec2(row,floor(uTime*2.)))-.5)*.03;
         vec3 c=texture2D(uMap,(uv-.5)*uS+.5).rgb;
         c=mix(c,c*vec3(.8,1.04,1.22),.3);
-        c*=.88+.12*sin(vUv.y*260.-uTime*6.);
-        float band=exp(-pow((fract(vUv.y-uTime*.22+uSeed)-.5)*14.,2.));
+        c*=.92+.08*sin(vUv.y*260.-uTime*1.5);
+        float band=exp(-pow((fract(vUv.y-uTime*.06+uSeed)-.5)*14.,2.));
         c+=vec3(.2,.7,1.)*band*.22;
         vec2 q=(vUv-.5)*vec2(uAsp,1.); vec2 b=vec2(uAsp,1.)*.5-.035; vec2 dd=abs(q)-b+.035;
         float sd=length(max(dd,0.))+min(max(dd.x,dd.y),0.)-.035;     // rounded rect
@@ -625,20 +626,22 @@ const beamGeo=new THREE.BufferGeometry(); beamGeo.setAttribute('position',new TH
 const beamMat=new THREE.LineBasicMaterial({ color:new THREE.Color(.4,1.3,1.8), transparent:true, opacity:0, blending:THREE.AdditiveBlending, depthWrite:false });
 const beams=new THREE.LineSegments(beamGeo,beamMat); scene.add(beams);
 
-const ORB={ rx:2.0, rz:1.5, y:2.0, size:.95, tilt:.3, wide:true };
+// photo holograms float in fixed spots at the sides, with a slow, gentle drift
+const SLOTS={ wide:[[-2.35,1.42,-.4],[-1.8,.74,.85],[2.35,1.42,-.4],[1.8,.74,.85]], narrow:[[-.82,2.0,.2],[-.78,.92,.85],[.82,2.0,.2],[.78,.92,.85]] };
+const ORB={ size:.9, slots:SLOTS.wide, wide:true };
 function layoutMemories(a){
   const wide=a>=1.05; ORB.wide=wide;
   if(wide){
-    poster.position.set(-3.75,2.78,-7.42); poster.scale.setScalar(1);
-    slide.visible=true; slide.position.set(3.85,2.72,-7.42);
-    Object.assign(ORB,{ rx:1.8, rz:1.4, y:1.62, size:.9, tilt:.42 });
+    poster.position.set(-3.85,2.3,-7.42); poster.scale.setScalar(1);
+    slide.visible=true; slide.position.set(3.9,2.3,-7.42);
+    Object.assign(ORB,{ size:.9, slots:SLOTS.wide });
   } else {
     poster.position.set(0,3.25,-7.42); poster.scale.setScalar(.74);
     slide.visible=false;
-    Object.assign(ORB,{ rx:.88, rz:1.1, y:1.3, size:.56, tilt:.2 });
+    Object.assign(ORB,{ size:.5, slots:SLOTS.narrow });
   }
 }
-let orbA=0, orbPulse=0;
+let orbPulse=0;
 function memoriesBurst(){ orbPulse=1; }
 function updateMemories(dt,t){
   posterMat.uniforms.uTime.value=t; posterMat.uniforms.uFlash.value=flash*.6;
@@ -652,26 +655,22 @@ function updateMemories(dt,t){
     u.uMix.value=THREE.MathUtils.smoothstep(show.t,show.hold,show.hold+show.wipe);
     if(show.t>=show.hold+show.wipe){ show.i=(show.i+1)%ORB_N; show.t=0; u.uMix.value=0; }
   }
-  // orbit: speeds up while rubbing, pulses on release
-  orbPulse*=Math.exp(-dt*1.8);
+  // gentle float; brighter while rubbing, soft pulse on release
+  orbPulse*=Math.exp(-dt*1.5);
   const e=cardOpen?.15:energy;
-  orbA+=dt*(.11+e*1.1+orbPulse*1.5);
   const bp=beamGeo.attributes.position.array, gx=globe.position.x, gy=globe.position.y, gz=globe.position.z;
   for(let i=0;i<ORB_N;i++){
-    const o=orbs[i], m=orbMats[i].uniforms, a=orbA+i*Math.PI*2/ORB_N;
-    const cx=Math.cos(a), sz=Math.sin(a);
-    o.position.set(gx+cx*ORB.rx, ORB.y-sz*ORB.tilt+Math.sin(t*.7+i*2)*.05, gz+sz*ORB.rz);
+    const o=orbs[i], m=orbMats[i].uniforms, p=ORB.slots[i];
+    o.position.set(p[0]+Math.sin(t*.13+i*1.9)*.04, p[1]+Math.sin(t*.21+i*2.3)*.035, p[2]);
     o.quaternion.copy(camera.quaternion);
-    const img=fotoTex[i].image, asp=img?img.width/img.height:4/3; m.uAsp.value=asp; const s=ORB.size*(1+orbPulse*.18);
+    o.rotateY(Math.sin(t*.17+i*1.3)*.07); o.rotateZ(Math.sin(t*.11+i*.7)*.015);
+    const img=fotoTex[i].image, asp=img?img.width/img.height:4/3; m.uAsp.value=asp; const s=ORB.size*(1+orbPulse*.06);
     o.scale.set(s, s/asp, 1);
-    // fade out while passing in front of the globe so it never blocks it
-    const front=Math.max(0,sz), centre=1-THREE.MathUtils.smoothstep(Math.abs(cx),.25,.85);
-    const alpha=1-front*centre*.97;
-    m.uAlpha.value=alpha*(ORB.wide?1:.9); m.uTime.value=t; m.uGlow.value=1+e*.8+orbPulse*1.6;
+    m.uAlpha.value=ORB.wide?1:.92; m.uTime.value=t; m.uGlow.value=1+e*.6+orbPulse*1.2;
     bp.set([gx,gy,gz, o.position.x,o.position.y,o.position.z], i*6);
   }
   beamGeo.attributes.position.needsUpdate=true;
-  beamMat.opacity=Math.min(.75, e*.9+orbPulse*.8);
+  beamMat.opacity=Math.min(.5, e*.6+orbPulse*.6);
   beams.visible=beamMat.opacity>.01;
 }
 

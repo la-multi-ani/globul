@@ -112,8 +112,8 @@ Din afară se mai încarcă doar:
 - **Ecranele** (EKG cu „Nivel de drag: ∞”, scanarea 3D a arcadei dentare cu „Status: zâmbet detectat”, monitorul de rezonanță) sunt desenate live pe un canvas, de 12 ori pe secundă, apoi „lipite” pe ecranele 3D. Monitorul de rezonanță arată în timp real cât ai frecat.
 - **Holograma ADN** este o spirală de sfere colorate care se rotește deasupra unui proiector.
 - **Afișul INOVAI Lab** e un „perete LED”: un shader care adaugă grila de pixeli, linii de scanare fine și o strălucire care trece peste el. Nu e afectat de ceață, ca să se vadă clar.
-- **Slideshow-ul** (dreapta, doar pe ecrane late) schimbă pozele la ~8 secunde cu o tranziție de tip „scanare cu glitch”: o linie cyan coboară și desenează poza nouă, cu rânduri ușor decalate, plus un zoom lent (efect Ken Burns).
-- **Hologramele cu poze** orbitează în jurul globului, mereu întoarse spre cameră, cu margine cyan, linii de scanare și glitch-uri ocazionale. Când trec prin fața globului devin aproape invizibile, ca să nu încurce la frecat. Cât freci, orbita se accelerează și apar raze de lumină de la glob spre fiecare poză; la eliberarea mesajului pulsează.
+- **Slideshow-ul** (dreapta, doar pe ecrane late) schimbă pozele la ~11 secunde cu o tranziție de tip „scanare cu glitch”: o linie cyan coboară și desenează poza nouă, cu rânduri ușor decalate, plus un zoom lent (efect Ken Burns).
+- **Hologramele cu poze** stau pe margini (două stânga, două dreapta) și plutesc lent și ușor, mereu întoarse spre cameră, cu margine cyan și linii de scanare fine. Nu se mai rotesc în jurul globului (era prea agitat). Cât freci, se luminează și apar raze de lumină de la glob spre ele; la eliberarea mesajului pulsează ușor. Pozițiile sunt în `SLOTS` (separat pentru ecran lat și telefon).
 
 ### Globul (mai multe straturi suprapuse)
 1. **Nebuloasa:** un shader, adică un mic program care rulează pe placa video, calculează pentru fiecare pixel un „nor” de lumină în interiorul sferei. Norul e făcut din zgomot fractal (fbm), care se rotește în timp.
