@@ -148,11 +148,15 @@
    video  = fișierul video, pus în folderul videos/ (de preferat .mp4)
    poster = (opțional) o imagine afișată până pornește videoul
    text   = (opțional) un rând scurt afișat sub video; lasă "" dacă nu vrei
-   AMESTECATE = ies primele, în ordine aleatorie (alta la fiecare deschidere)
+   LA_INCEPUT = ies primele, exact în ordinea scrisă
+   AMESTECATE = ies după ele, în ordine aleatorie (alta la fiecare deschidere)
    LA_FINAL   = ies la sfârșit, exact în ordinea scrisă; ultimul e mesajul final (cardul auriu)
    Dacă „de” e gol, cardul scrie „Mesajul N” după poziția în care a ieșit.
    ===================================================================== */
 const DESTINATAR = "Ciocan";
+const LA_INCEPUT = [
+  { de:"", rol:"", video:"videos/15.mp4", poster:"videos/15.jpg", text:"" },   // LTC — Digital Twin, mereu primul
+];
 const AMESTECATE = [
   { de:"", rol:"", video:"videos/01.mp4", poster:"videos/01.jpg", text:"" },
   { de:"", rol:"", video:"videos/02.mp4", poster:"videos/02.jpg", text:"" },
@@ -164,16 +168,15 @@ const AMESTECATE = [
   { de:"", rol:"", video:"videos/11.mp4", poster:"videos/11.jpg", text:"" },
   { de:"", rol:"", video:"videos/12.mp4", poster:"videos/12.jpg", text:"" },
   { de:"", rol:"", video:"videos/13.mp4", poster:"videos/13.jpg", text:"" },
-  { de:"", rol:"", video:"videos/14.mp4", poster:"videos/14.jpg", text:"" },
 ];
 const LA_FINAL = [
+  { de:"", rol:"", video:"videos/14.mp4", poster:"videos/14.jpg", text:"" },   // tipul cu barbă în costum medical
   { de:"", rol:"", video:"videos/04.mp4", poster:"videos/04.jpg", text:"" },   // fata cu bluza neagră
   { de:"", rol:"", video:"videos/03.mp4", poster:"videos/03.jpg", text:"" },   // domnul cu clop
   { de:"", rol:"", video:"videos/10.mp4", poster:"videos/10.jpg", text:"" },  // profa cu ochelari
-  { de:"", rol:"", video:"videos/15.mp4", poster:"videos/15.jpg", text:"" },  // ultimul: LTC — Digital Twin (mesajul final)
 ];
 function amesteca(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
-const LISTA = [...amesteca(AMESTECATE), ...LA_FINAL];
+const LISTA = [...LA_INCEPUT, ...amesteca(AMESTECATE), ...LA_FINAL];
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
