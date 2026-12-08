@@ -155,7 +155,7 @@
    ===================================================================== */
 const DESTINATAR = "Ciocan";
 const LA_INCEPUT = [
-  { de:"", rol:"", video:"videos/15.mp4", poster:"videos/15.jpg", text:"" },   // LTC — Digital Twin, mereu primul
+  { de:"", rol:"", video:"videos/16.mp4", poster:"videos/16.jpg", text:"" },   // fata cu ciocanele (scurt), mereu primul
 ];
 const AMESTECATE = [
   { de:"", rol:"", video:"videos/01.mp4", poster:"videos/01.jpg", text:"" },
@@ -168,12 +168,14 @@ const AMESTECATE = [
   { de:"", rol:"", video:"videos/11.mp4", poster:"videos/11.jpg", text:"" },
   { de:"", rol:"", video:"videos/12.mp4", poster:"videos/12.jpg", text:"" },
   { de:"", rol:"", video:"videos/13.mp4", poster:"videos/13.jpg", text:"" },
+  { de:"", rol:"", video:"videos/14.mp4", poster:"videos/14.jpg", text:"" },
 ];
 const LA_FINAL = [
-  { de:"", rol:"", video:"videos/14.mp4", poster:"videos/14.jpg", text:"" },   // tipul cu barbă în costum medical
-  { de:"", rol:"", video:"videos/04.mp4", poster:"videos/04.jpg", text:"" },   // fata cu bluza neagră
-  { de:"", rol:"", video:"videos/03.mp4", poster:"videos/03.jpg", text:"" },   // domnul cu clop
-  { de:"", rol:"", video:"videos/10.mp4", poster:"videos/10.jpg", text:"" },  // profa cu ochelari
+  { de:"", rol:"", video:"videos/17.mp4", poster:"videos/17.jpg", text:"" },   // aceeași fată, varianta lungă
+  { de:"", rol:"", video:"videos/04.mp4", poster:"videos/04.jpg", text:"" },   // fata tânără cu bluza neagră
+  { de:"", rol:"", video:"videos/03.mp4", poster:"videos/03.jpg", text:"" },   // domnul cu pălărie
+  { de:"", rol:"", video:"videos/10.mp4", poster:"videos/10.jpg", text:"" },   // doamna profesoară
+  { de:"", rol:"", video:"videos/15.mp4", poster:"videos/15.jpg", text:"" },   // domnul cu sacou, 3 minute: mesajul final
 ];
 function amesteca(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 const LISTA = [...LA_INCEPUT, ...amesteca(AMESTECATE), ...LA_FINAL];

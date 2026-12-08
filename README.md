@@ -47,7 +47,7 @@ const LA_FINAL = [
 - `poster` (opțional) este imaginea afișată până pornește videoul.
 - `text` (opțional) este un rând scurt sub video. Lasă `""` dacă nu vrei.
 
-> În `videos/` sunt **15 videouri reale**: `01`–`13` primite pe WhatsApp pe 5 decembrie 2026, `14` pe 7 decembrie și `15` pe 8 decembrie (3 minute, comprimat de la 187 MB la 15 MB). Ordinea: **`15` mereu primul**, apoi restul amestecat, apoi la final, fix, `14` → `04` → `03` → `10` (`10` e mesajul final auriu). Lista `LA_INCEPUT` ține videourile care ies primele.
+> În `videos/` sunt **17 videouri reale**: `01`–`13` primite pe 5 decembrie 2026, `14` pe 7 decembrie, `15`–`17` pe 8 decembrie. Ordinea: **`16` mereu primul** (fata cu ciocanele, scurt), apoi restul amestecat, apoi la final, fix: `17` (aceeași fată, varianta lungă) → `04` → `03` → `10` → `15` (domnul cu sacou, 3 minute, mesajul final auriu).
 
 **Despre videourile reale:**
 - Merg atât verticale (filmate cu telefonul), cât și orizontale. Cardul se adaptează singur.
